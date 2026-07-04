@@ -1,0 +1,14 @@
+{
+  "_comment": "Example MCP client config for document-md-ingestion. Copy the 'document-md-ingestion' block into your client's mcpServers map. Narrow DMI_ALLOWED_SOURCE_ROOTS to the folders the server may read (colon-separated). The server only ever returns safe-to-send artifacts; raw markdown, alias maps, and private findings have no client-facing tool.",
+  "mcpServers": {
+    "document-md-ingestion": {
+      "command": "python3",
+      "args": [
+        "/Users/yourname/.agents/skills/document-md-ingestion/mcp/server.py"
+      ],
+      "env": {
+        "DMI_ALLOWED_SOURCE_ROOTS": "/Users/yourname/Documents"
+      }
+    }
+  }
+}

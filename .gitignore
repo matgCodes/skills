@@ -1,0 +1,21 @@
+# Private skills — not for publication
+outlook-mail/
+smartsheet-priority-update-queue/
+ask-matt/
+setup-matt-pocock-skills/
+to-prd/
+triage/
+to-issues/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+.AppleDouble
+__MACOSX/
+
+# Issue tracker artifacts
+.issues/

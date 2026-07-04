@@ -1,0 +1,12 @@
+interface:
+  display_name: "AGENTS.md Architect"
+  short_description: "Create, audit, and revise AGENTS.md instruction hierarchies with a self-checking workflow."
+  default_prompt: "Use this skill to design, audit, or revise an AGENTS.md, CLAUDE.md, or local instruction hierarchy."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "openaiDeveloperDocs"
+      description: "OpenAI Docs MCP server for current Codex documentation."
+      transport: "streamable_http"
+      url: "https://developers.openai.com/mcp"

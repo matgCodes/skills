@@ -1,0 +1,48 @@
+%% email-drafterv1 (drafting) wired to outlook-mail MCP -> Microsoft Graph (read / draft / send)
+%% Sources: ~/.claude/skills/email-drafterv1/SKILL.md  +  ~/.claude/skills/outlook-mail/SKILL.md
+%% Blue = Microsoft Graph API calls (via local outlook-mail MCP server). Plain = email-drafterv1 logic.
+flowchart TD
+    subgraph PRE["Precondition - Graph delegated auth"]
+      direction LR
+      P0["auth_status"] -->|not signed in| P1["start_device_login (device-code)"]
+      P0 -->|ok| P2["get_profile"]
+      P1 --> P2
+    end
+    PRE --> A
+
+    A([User pastes context + plain-English instruction]) --> B["Parse instruction: recipient, action, topic"]
+
+    B --> Q{"Recipient resolvable from context / instruction?"}
+    Q -->|no| QX["Ask ONE short question - do not guess recipient"] --> B
+
+    Q -->|yes| T{"Tone mode? scan for friendly / personal / professional"}
+    T -->|none found| TP["default: professional"]
+    TP --> CTX
+    T -->|stated / inferred| CTX
+
+    CTX{"Need mailbox or thread context? (reply / follow-up)"}
+    CTX -->|yes| R1["list_messages / search_messages"]
+    R1 --> R2["fetch_message - full thread context"]
+    R2 --> DR
+    CTX -->|no, fresh ask| DR
+
+    DR["Compose draft: Subject + body (2-4 short paras) + sign-off<br/>lead with the ask; no buzzwords; don't invent facts"]
+    DR --> KIND{"Draft type"}
+    KIND -->|new message| D1["draft_email"]
+    KIND -->|reply| D2["create_reply_draft"]
+    KIND -->|forward| D3["create_forward_draft"]
+
+    D1 & D2 & D3 --> GATE1{"To + Subject + Body complete and unambiguous?"}
+    GATE1 -->|no| DR
+    GATE1 -->|yes| OD["Outlook draft created in mailbox via Microsoft Graph"]
+
+    OD --> APP{"User approves the EXACT draft?"}
+    APP -->|no / edits| DR
+    APP -->|yes| SEND["send_draft + confirm_send: SEND_NOW"]
+    SEND --> GSEND["Microsoft Graph sends the message"]
+    GSEND --> DONE([Sent - metadata-only confirmation, bodies not logged])
+
+    classDef graph fill:#1f6feb,stroke:#0b3d91,color:#fff;
+    classDef guard fill:#b08800,stroke:#7a5c00,color:#fff;
+    class P0,P1,P2,R1,R2,D1,D2,D3,OD,SEND,GSEND graph;
+    class GATE1,APP,SEND guard;

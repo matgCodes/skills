@@ -1,0 +1,60 @@
+%% Due Diligence skill — operating workflow, filters, and verdict
+%% Source: ~/.claude/skills/due-diligence/SKILL.md
+flowchart TD
+    A([Input: claim, decision, counterparty, or proposed move]) --> B["1 - Restate the actual decision in one plain sentence"]
+    B --> C{"2 - Classify the input"}
+
+    C -->|Factual claim| D1["claim &rarr; testable proposition &rarr; proof sources &rarr; verdict &rarr; proof gap"]
+    C -->|Counterparty / source| D2["track record &rarr; incentives &rarr; reversibility &rarr; trust &rarr; conditions"]
+    C -->|Transaction / deal| D3["terms &rarr; obligations &rarr; exit cost &rarr; red flags &rarr; go/no-go"]
+    C -->|Process / procedure| D4["assumptions &rarr; failure points &rarr; mitigations &rarr; proceed condition"]
+    C -->|Opportunity / move| D5["upside &rarr; cost of wrong &rarr; reversibility &rarr; time-box &rarr; next action"]
+    C -->|Change to code / files / data| CH0
+
+    D1 & D2 & D3 & D4 & D5 --> F
+
+    subgraph FILTERS["Filters - apply only those that fit"]
+      direction LR
+      FA["Claim: vague &rarr; testable"]
+      FB["Source weighting"]
+      FC["Incentive / pressure"]
+      FD["Counterfactual"]
+      FE["Reversibility"]
+      FF["Time-box to stake"]
+      FG["Exit condition"]
+      FH["Theater: refuse checks user won't run"]
+    end
+
+    F["Apply filters"] --- FILTERS
+    F --> G["3-4 - What proves YES vs NO; rank sources<br/>firsthand &gt; primary doc &gt; 3rd-party &gt; secondhand &gt; inference &gt; self-report"]
+    G --> H["5 - Incentives: who benefits if accepted unchecked?<br/>Surface pressure: urgency, scarcity, flattery, authority"]
+    H --> I["6 - Red flags / disqualifiers found vs not yet checked"]
+    I --> J["7 - Reversibility: can it be undone, at what cost / timeline"]
+    J --> K["8 - Time-box: match diligence depth to stake"]
+    K --> V
+
+    %% Change variant
+    subgraph CHANGE["Change variant - what breaks if I change this"]
+      direction TB
+      CH0["Scope: current &rarr; proposed, mechanism, blast radius, reversibility"]
+      CH0 --> CH1["Dependency scan: grep / find-usages / FKs / runbooks / external<br/>record the search method used"]
+      CH1 --> CH2{"Triage each finding"}
+      CH2 -->|data loss / silent fail / broken history| T1["Blocking - resolve first"]
+      CH2 -->|breaks at runtime, patchable after| T2["Fix-after - log location + patch"]
+      CH2 -->|edge cases / downstream| T3["Watch - note only"]
+      CH2 -->|generated / dead / false positive| T4["Ignore"]
+      T1 & T2 --> CHS{"Stop rule: Blocking empty or mitigated<br/>AND Fix-after listed with patch plan"}
+    end
+    CHS -->|met| V
+
+    V{"9 - Verdict"}
+    V -->|go| O
+    V -->|no-go| O
+    V -->|conditional| O
+    V -->|insufficient information| O
+    O["Output: proof gaps before commitment + narrowest next action"] --> Z([Done])
+
+    classDef verdict fill:#1f6feb,stroke:#0b3d91,color:#fff;
+    classDef block fill:#b62324,stroke:#7a1416,color:#fff;
+    class V,O verdict;
+    class T1,CHS block;

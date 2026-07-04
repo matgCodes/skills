@@ -1,0 +1,23 @@
+interface:
+  display_name: "Document Markdown Ingestion"
+  short_description: "Convert files into privacy-aware, validated, canonical Markdown through a repeatable local-first workflow."
+  default_prompt: "Use this skill to convert a document into clean, privacy-aware Markdown: convert locally, detect and pseudonymize sensitive material, validate fidelity, and write private vs safe artifacts to the correct zones."
+
+dependencies:
+  tools:
+    - type: "cli"
+      value: "pdftotext"
+      description: "Text-layer extraction for PDFs (poppler). Optional; text-first converter backend."
+      required: false
+    - type: "cli"
+      value: "soffice"
+      description: "LibreOffice headless converter for DOCX/PPTX/XLSX. Optional backend."
+      required: false
+    - type: "cli"
+      value: "tesseract"
+      description: "OCR backend for scanned PDFs/images. Optional; used only when no/low text layer."
+      required: false
+    - type: "mcp"
+      value: "markitdown-mcp"
+      description: "Optional MarkItDown MCP adapter. Not required; scripts remain the primary path."
+      required: false
