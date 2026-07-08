@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workspace Synthesis"
+  short_description: "Map messy workspaces before cleanup"
+  default_prompt: "Use $workspace-synthesis to synthesize the current working directory into WORKSPACE_SYNTHESIS.md."
