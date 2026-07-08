@@ -4,10 +4,10 @@
     "document-md-ingestion": {
       "command": "python3",
       "args": [
-        "/Users/yourname/.agents/skills/document-md-ingestion/mcp/server.py"
+        "/Users/mag_station/.agents/skills/document-md-ingestion/mcp/server.py"
       ],
       "env": {
-        "DMI_ALLOWED_SOURCE_ROOTS": "/Users/yourname/Documents"
+        "DMI_ALLOWED_SOURCE_ROOTS": "/Users/mag_station/Documents"
       }
     }
   }

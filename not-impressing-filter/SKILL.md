@@ -76,7 +76,7 @@ State what the sender is working on and what help they need.
 
 Keep the ask simple:
 
-- "We are working on an early concept for a custom entrance sign."
+- "We are working on an early concept for a monument-style city sign."
 - "Please let me know if your team would be interested in helping with renderings and design ideas."
 
 Avoid making the request sound larger than it is.
@@ -143,7 +143,7 @@ Use normal verbs:
 
 Use plain cause and effect:
 
-- More impressing: "The proposed layout seeks to maximize distributed shade benefit across the park by strategically targeting underserved canopy zones while preserving flexibility in key use areas."
+- More impressing: "The proposed layout seeks to maximize distributed shade benefit across Ruth Hardy Park by strategically targeting underserved canopy zones while preserving flexibility in key use areas."
 - Not impressing: "My goal was to spread the shade benefit across the park by placing trees in exposed gaps instead of putting them all in one area."
 
 Use direct asks:

@@ -2,7 +2,7 @@
 
 ## Purpose Of The Research
 
-The user wanted a cautious, reusable pattern for AGENTS.md files across `<home>`: a root file that orients agents without becoming a dumping ground, plus nested files that carry specific instructions for subprojects, matters, repos, and document roots.
+The user wanted a cautious, reusable pattern for AGENTS.md files across `/Users/mag_station`: a root file that orients agents without becoming a dumping ground, plus nested files that carry specific instructions for subprojects, matters, repos, and document roots.
 
 The resulting principle is:
 
@@ -12,9 +12,9 @@ global behavior -> workspace orientation -> local operating rules
 
 ## Discussion Conclusions
 
-The root `<home>/AGENTS.md` should be a top-level floor plan and recovery anchor. It should explain the home workspace layout, high-signal folders, recovery behavior, and what belongs deeper.
+The root `/Users/mag_station/AGENTS.md` should be a top-level floor plan and recovery anchor. It should explain the home workspace layout, high-signal folders, recovery behavior, and what belongs deeper.
 
-The root file should avoid repeating `<home>/.codex/AGENTS.md`, because the Codex global file already handles personal/default behavior. Repeating those rules wastes instruction budget and makes future drift harder to detect.
+The root file should avoid repeating `/Users/mag_station/.codex/AGENTS.md`, because the Codex global file already handles personal/default behavior. Repeating those rules wastes instruction budget and makes future drift harder to detect.
 
 Nested `AGENTS.md` files should be used for local rules. Examples include `Documents/AGENTS.md`, legal matter roots, AI workspace roots, and tool/repo roots.
 
@@ -32,7 +32,7 @@ The user preferred:
 The approved root shape:
 
 ```text
-# <home> Floor Plan
+# /Users/mag_station Floor Plan
 
 Purpose
 Recovery
@@ -48,7 +48,7 @@ First Checks
 The key recovery idea:
 
 ```text
-If lost inside a subdirectory, return to <home>, read the floor plan, then move back down to the nearest relevant local instruction file.
+If lost inside a subdirectory, return to /Users/mag_station, read the floor plan, then move back down to the nearest relevant local instruction file.
 ```
 
 ## Codex Research Findings

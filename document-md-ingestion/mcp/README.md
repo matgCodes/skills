@@ -70,7 +70,7 @@ model" (off-mode and failed-validation are where they diverge).
 
 ```bash
 # It speaks newline-delimited JSON-RPC 2.0 on stdio.
-DMI_ALLOWED_SOURCE_ROOTS="$HOME/Documents" python3 mcp/server.py
+DMI_ALLOWED_SOURCE_ROOTS="/Users/mag_station/Documents" python3 mcp/server.py
 # then paste, one per line:
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
@@ -86,8 +86,8 @@ Copy the block in `config.example.json` into your client's `mcpServers` map.
 ```toml
 [mcp_servers.document-md-ingestion]
 command = "python3"
-args = ["$HOME/.agents/skills/document-md-ingestion/mcp/server.py"]
-env = { DMI_ALLOWED_SOURCE_ROOTS = "$HOME/Documents" }
+args = ["/Users/mag_station/.agents/skills/document-md-ingestion/mcp/server.py"]
+env = { DMI_ALLOWED_SOURCE_ROOTS = "/Users/mag_station/Documents" }
 ```
 
 ## Boundary test

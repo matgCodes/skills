@@ -1,0 +1,7 @@
+interface:
+  display_name: "Learning Opportunity"
+  short_description: "Trace a workflow to its instruction root cause."
+  default_prompt: "Spawn the learning-opportunity-reviewer agent and have it use $learning-opportunity to trace this workflow back to its first governing instruction, then return the instruction chain, touched vs unused sources, silence, and root cause."
+
+policy:
+  allow_implicit_invocation: false

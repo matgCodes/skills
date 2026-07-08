@@ -97,7 +97,7 @@ Before writing or editing instruction files:
 7. Use `references/claude-subagents.md` for Claude CLAUDE.md, imports, rules, skills, and subagents.
 8. Use `references/agents-md-convention.md` for the public AGENTS.md convention and Agent Skills file-reference practices.
 9. Use `references/compare-instruction-chain-contract.md` when handing `scripts/compare_instruction_chain.py --json` output to `instruction-chain-reviewer`.
-10. Use `references/research-report.md` when the user asks for the reasoning trail behind the `<home>` floor-plan approach.
+10. Use `references/research-report.md` when the user asks for the reasoning trail behind the `/Users/mag_station` floor-plan approach.
 
 For broad hierarchy work, give a short report-style assessment before editing unless the user has already approved direct edits.
 
@@ -267,7 +267,7 @@ Next action:
 
 ## References
 
-- `references/research-report.md` - report-style summary of case study of the `<home>` AGENTS.md design discussion and research trail.
+- `references/research-report.md` - report-style summary of case study of the `/Users/mag_station` AGENTS.md design discussion and research trail.
 - `references/codex-agents-discovery.md` - Codex AGENTS.md discovery, custom agents, size limits, and placement guidance.
 - `references/claude-subagents.md` - Claude CLAUDE.md, imports, rules, skills, and subagents.
 - `references/agents-md-convention.md` - public AGENTS.md convention and Agent Skills file-reference practices.

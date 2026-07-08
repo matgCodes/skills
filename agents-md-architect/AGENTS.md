@@ -44,11 +44,12 @@ subagents — not vague memory.
 - Run `scan_agents_chain.py` before nesting work; run `compare_instruction_chain.py`
   before treating a draft as ready.
 - Treat script output as candidate evidence, not final judgment.
-- Keep root floor plans lean; move workflows into skills and local nested files.
+- When drafting or revising instruction files, keep root floor plans lean and
+  place workflow detail in skills and local nested files.
 - Do not duplicate Codex global guidance; import or resolve it dynamically.
 - Volatile project facts belong in repo docs with an `AGENTS.md` pointer, not memory.
 
-## Setup And Verification
+## Useful Checks
 
 ```bash
 python3 scripts/read_codex_global_agents.py
@@ -68,7 +69,7 @@ Route semantic judgment to reviewers instead of accepting script heuristics blin
 | Role | Blueprint | Runtime install |
 | --- | --- | --- |
 | Instruction-chain reviewer | `assets/agent-templates/claude/instruction-chain-reviewer.md` | Claude: `.claude/agents/instruction-chain-reviewer.md` |
-| Instruction-chain reviewer | `assets/agent-templates/codex/instruction-chain-reviewer.toml` | Codex custom agents directory |
+| Instruction-chain reviewer | `assets/agent-templates/codex/instruction-chain-reviewer.toml` | Codex: `~/.codex/agents/instruction-chain-reviewer.toml` or project-local `.codex/agents/instruction-chain-reviewer.toml` |
 | Overlap reviewer (lightweight) | runtime file only, no skill-asset blueprint | Claude: `.claude/agents/agents-md-overlap-reviewer.md` |
 | Overlap reviewer (lightweight) | runtime file only, no skill-asset blueprint | Codex: `~/.codex/agents/agents-md-overlap-reviewer.toml` |
 
@@ -121,12 +122,13 @@ When pausing work, name:
 - Subagent routing and script-evidence workflow
 - Pointers to references and templates
 
-## What Does Not Belong Here
+## Keep In SKILL.md Or Assets
 
-- Full compare or drafting procedure (keep in `SKILL.md`)
-- Complete reviewer system prompts (keep in `assets/agent-templates/`)
-- Project histories, legal timelines, or unrelated repo build commands
-- Duplicate global file-safety prose
+- Full compare workflow, drafting procedure, output shapes, and done criteria
+  belong in `SKILL.md`.
+- Complete reviewer system prompts and blueprint payloads belong in
+  `assets/agent-templates/` or the installed runtime agent files.
+- Cross-workspace safety rules belong in parent `AGENTS.md` files, not here.
 
 ## File Safety
 

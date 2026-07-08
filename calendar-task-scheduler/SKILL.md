@@ -71,21 +71,21 @@ The successful run is:
 User:
 
 ```text
-Set time next week on calendar to work on updating the community center renovation budget spreadsheet.
+Set time next week on calendar to work on putting exhibits in City Hall garden breakdown areas word doc.
 File:
-/Users/yourname/Documents/Projects/Acme Corp/Community Center/budget/Community_Center_Renovation_Budget_Draft_2026-05-14.xlsx
+/Users/mag_station/Library/CloudStorage/OneDrive-email.ucr.edu/City of Palm Springs/Michael Madson Projects/City Hall Landscape/outputs/City_Hall_Landscape_Garden_Areas_Breakdown_Exhibit_Draft_2026-05-14.docx
 ```
 
 Expected event:
 
 ```text
-Title: Work block: Community center renovation budget
+Title: Work block: City Hall garden exhibit breakdown
 Duration: 90 minutes
 Calendar status: Busy
 Notes:
-Task: Update the community center renovation budget spreadsheet.
-File: /Users/.../Community_Center_Renovation_Budget_Draft_2026-05-14.xlsx
-Outcome: Review and update budget figures in the spreadsheet.
+Task: Put exhibits into the City Hall garden areas breakdown Word document.
+File: /Users/.../City_Hall_Landscape_Garden_Areas_Breakdown_Exhibit_Draft_2026-05-14.docx
+Outcome: Draft/update the exhibit material in the document.
 ```
 
 ## Connector Requirement

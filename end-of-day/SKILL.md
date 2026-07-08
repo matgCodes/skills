@@ -21,7 +21,7 @@ why the format below must stay consistent — do not improvise a new layout.
 
 Look at the conversation so far.
 
-- **Substantive work in this chat** → summarize it yourself first; you are the next-of-kin of knowledge behind the user. Go to step 2
+- **Substantive work in this chat** → summarize it yourself first; you are the next-of-kin of knowledge behind MG. Go to step 2
 - **Little or no work in this chat** (the day's work happened elsewhere) → you
   must gather everything by interviewing. Open with one short question to learn
   what they worked on, then proceed.

@@ -40,7 +40,7 @@ Inputs you should receive or inspect:
 
 If the instruction chain is not supplied, reconstruct it read-only where possible:
 1. Identify the target directory.
-2. Inspect global Codex guidance if available.
+2. Inspect any applicable global guidance for the active surface if available.
 3. Inspect root and parent AGENTS.md files from the workspace anchor down to the target.
 4. Inspect the closest AGENTS.md, CLAUDE.md, README, runbook, tracker, or tool-native config that appears to govern the target.
 5. Stop and state what is missing if any layer is unavailable or ambiguous.

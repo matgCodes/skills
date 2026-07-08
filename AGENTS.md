@@ -28,8 +28,9 @@ High-signal skill roots:
   privacy boundary; **actively under construction**. Read its `AGENTS.md` and
   `references/architecture.md` before assuming feature status.
 - `agents-md-architect/` - design, audit, and revise `AGENTS.md` instruction
-  hierarchies; sibling doctrine to `document-md-ingestion`. Read its `AGENTS.md`
-  for subagent routing (`instruction-chain-reviewer`).
+  hierarchies; sibling doctrine to `document-md-ingestion`. Read its local
+  `AGENTS.md` for subtree constraints and subagent routing, and read its
+  `SKILL.md` for the full drafting workflow.
 - Other skills here (`calendar-task-scheduler`, `context-collector`, `document-intake`,
   `due-diligence`, `email-drafterv1`, `not-impressing-filter`, `plainspoken-copilot`,
   `ruthless-mentor`) are standalone workflows. Read each skill's `SKILL.md` when
