@@ -27,6 +27,7 @@ SECTIONS = [
 
 
 def valid_artifact(cleanup_plan_ready="true", action="keep"):
+    synthesis_state = "complete" if cleanup_plan_ready == "true" else "incomplete"
     frontmatter = f"""---
 artifact_type: workspace_synthesis
 schema_version: "1.0"
@@ -34,7 +35,7 @@ generated_support: true
 canonical: false
 workspace_root: "/tmp/workspace"
 discovery_mode: bounded_recursive
-synthesis_state: complete
+synthesis_state: {synthesis_state}
 cleanup_plan_ready: {cleanup_plan_ready}
 ---"""
 
@@ -165,6 +166,12 @@ class ValidateWorkspaceSynthesisTest(unittest.TestCase):
         result = self.run_validator(valid_artifact(cleanup_plan_ready="false", action="delete_now"))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("warning", result.stdout)
+
+    def test_incomplete_artifact_cannot_be_cleanup_ready(self):
+        artifact = valid_artifact().replace("synthesis_state: complete", "synthesis_state: incomplete")
+        result = self.run_validator(artifact)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cleanup_plan_ready true requires synthesis_state complete", result.stdout)
 
     def test_malformed_yaml_block_fails(self):
         artifact = valid_artifact().replace("candidates:\n  - action:", "candidates:\n  - action: [")
