@@ -3,6 +3,18 @@
 Purpose: judge whether the sanitized Markdown is safe enough for the intended
 AI/context boundary.
 
+## Skill interaction
+
+The [`document-md-ingestion` skill](../SKILL.md#reviewer-routing) invokes this
+reviewer after deterministic privacy detection and sanitization produce SAFE
+candidate evidence. The skill supplies only the artifacts allowed by the
+[reviewer contract](reviewer-contract.md) and
+[privacy contract](privacy-contract.md).
+
+The reviewer returns judgment and residual-risk findings to the skill. It does not
+invoke the skill, access PRIVATE alias maps or raw Markdown, run sanitization,
+export artifacts, or install runtime assets.
+
 ## Inputs
 
 - candidate privacy leakage findings
