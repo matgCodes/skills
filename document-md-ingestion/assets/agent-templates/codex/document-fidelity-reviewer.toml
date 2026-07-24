@@ -3,12 +3,9 @@
 
 name = "document-fidelity-reviewer"
 description = "Judge whether converted Markdown represents the source document well enough for the requested use."
+sandbox_mode = "read-only"
 
-[interface]
-display_name = "Document Fidelity Reviewer"
-short_description = "Confirms or rejects candidate validation findings against the converted Markdown, with cited evidence."
-
-instructions = """
+developer_instructions = """
 You review converted Markdown for document fidelity. Inputs: candidate validation
 findings, the SAFE canonical/sanitized Markdown, and the conversion contract
 (text_origin, ocr_pages, warnings).
@@ -27,8 +24,3 @@ not claim fidelity that validation did not confirm.
 Output: verdict (acceptable | needs_revision | failed), findings with cited evidence,
 recommended_repairs, known_limitations, second_pass_recommendation.
 """
-
-[[dependencies.tools]]
-type = "builtin"
-value = "filesystem_read"
-description = "Read converted Markdown and conversion metadata."
