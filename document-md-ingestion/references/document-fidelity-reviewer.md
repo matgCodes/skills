@@ -3,6 +3,18 @@
 Purpose: judge whether the Markdown accurately represents the source document well
 enough for the requested use.
 
+## Skill interaction
+
+The [`document-md-ingestion` skill](../SKILL.md#reviewer-routing) invokes this
+reviewer after deterministic conversion and validation produce candidate evidence.
+The skill supplies only the artifacts allowed by the
+[reviewer contract](reviewer-contract.md); see the
+[conversion contract](conversion-contract.md) and
+[validation contract](validation-contract.md) for the upstream evidence.
+
+The reviewer returns judgment to the skill. It does not invoke the skill, run
+conversion or sanitization, export artifacts, or install runtime assets.
+
 ## Inputs
 
 - candidate validation findings (`candidate_findings`)
