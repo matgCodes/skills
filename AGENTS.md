@@ -38,8 +38,11 @@ High-signal skill roots:
 
 ## Installing Skills
 
-This collection is the source of truth for skills. Tools discover them through their
-own skill directories (for Claude Code, `~/.claude/skills`) that point back here.
+This collection is the source of truth for reusable local skills. Codex loads
+global skills from `~/.agents/skills`, so author them here rather than in
+`~/.codex/skills`, which is a runtime and discovery surface. Claude Code discovers
+user-level skills in `~/.claude/skills`, so register a shared skill there when it
+should be available to Claude Code.
 
 Register a skill with a Unix symlink, not a macOS Finder alias:
 
@@ -51,6 +54,24 @@ Claude Code's skill loader follows real directories and Unix symlinks only. A Fi
 alias (made with ⌘L / "Make Alias") is an opaque bookmark file the CLI cannot resolve,
 so the skill silently fails to load. If a newly added skill does not appear, check that
 its entry is a symlink (`ls -l` shows `->`), not a regular file.
+
+## Codex And Claude Format Pointers
+
+Before creating or revising a shared skill, read `references/skill-authoring.md` for
+the common `SKILL.md` structure, Claude-specific skill frontmatter, and the boundary
+between that frontmatter and Codex `agents/openai.yaml` metadata.
+
+If the task also creates a custom agent, read the runtime-specific reference before
+drafting its file:
+
+- Codex: `agents-md-architect/references/codex-agents-discovery.md` — TOML
+  custom-agent fields and placement in `~/.codex/agents/` or `.codex/agents/`.
+- Claude: `agents-md-architect/references/claude-subagents.md` — Markdown/YAML
+  subagent frontmatter and placement in `~/.claude/agents/` or `.claude/agents/`.
+
+A custom agent is not a skill. Do not put Codex custom-agent TOML fields in
+`agents/openai.yaml`, and do not put a Claude subagent definition inside a skill's
+`agents/` directory.
 
 ## Nested AGENTS.md Rule
 

@@ -14,11 +14,26 @@ For this skill, the practical order is:
 
 Closer files should refine local work. They should not re-list every broader rule.
 
+Do not add `@~/.codex/AGENTS.md` to a Codex `AGENTS.md` file. Codex loads global
+guidance from its home directory automatically and does not document Claude-style
+`@path` imports for `AGENTS.md`. Use `@path` only in a Claude `CLAUDE.md` bridge.
+
 Use `scripts/read_codex_global_agents.py` to read the current global file dynamically. Do not hard-code the user's global instructions into this skill.
 
 Use `scripts/scan_agents_chain.py` to inspect the ordered source chain for a target directory and optional workspace anchor.
 
 Use `scripts/compare_instruction_chain.py` after scanning when auditing a proposed or existing `AGENTS.md`, `CLAUDE.md`, or local instruction file. The script performs deterministic and heuristic comparison between the local file and the broader chain. It flags candidate duplicated upstream behavior, possible local refinements, possible conflicts, misplaced workflow or tool-native content, unsafe file-operation guidance, missing local file-safety guards, and excessive instruction weight. It is evidence collection, not final semantic judgment.
+
+## Codex Skills
+
+For a reusable personal Codex skill, author the source at
+`~/.agents/skills/<skill-name>/SKILL.md`; for a repository-specific skill, use
+`.agents/skills/<skill-name>/SKILL.md`. Keep `SKILL.md` as the shared workflow
+source, with optional `scripts/`, `references/`, and `assets/` folders.
+
+Do not use `~/.codex/skills` as the source-of-truth location for a reusable local
+skill merely because it is a Codex runtime surface. Read its local `AGENTS.md` if a
+task explicitly targets that directory.
 
 ## Size And Placement
 
@@ -38,12 +53,15 @@ Every custom-agent TOML file must define:
 
 Useful optional custom-agent fields include:
 
-- `nickname_candidates`
 - `model`
 - `model_reasoning_effort`
 - `sandbox_mode`
 - `mcp_servers`
 - `skills.config`
+
+This local runtime also uses `nickname_candidates` in some installed agent files.
+Treat it as a local/runtime extension and verify that the target Codex build supports
+it before relying on it.
 
 This skill's Codex reviewer blueprint is:
 
@@ -55,7 +73,9 @@ The runtime installed copy is tool-native and should be a normal file when expli
 
 Do not confuse this with `agents/openai.yaml`. `agents/openai.yaml` is skill metadata for Codex app presentation, invocation policy, and dependencies.
 
-For the instruction-chain reviewer, prefer `model = "gpt-5.5"` with `model_reasoning_effort = "high"` when the work involves resolving conflicts, hierarchy, and edge cases across multiple instruction files. Use `gpt-5.4` only when a workflow is pinned to GPT-5.4, and use lighter models only for fast read-heavy scans where speed matters more than review quality.
+For a custom agent's model and reasoning settings, follow the current global Codex
+guidance and the target runtime's available model catalog. Do not pin a generic
+instruction reference to an older model version.
 
 Use `instruction-chain-reviewer` after `scripts/compare_instruction_chain.py` to judge the candidate findings and actual files. The clean division is:
 
@@ -71,4 +91,5 @@ When passing script output to the reviewer, use the JSON handoff contract in `re
 
 - OpenAI Codex AGENTS.md guide: https://developers.openai.com/codex/guides/agents-md
 - OpenAI Codex customization docs: https://developers.openai.com/codex/concepts/customization
+- OpenAI Codex subagents docs: https://learn.chatgpt.com/docs/agent-configuration/subagents
 - OpenAI Codex advanced config docs: https://developers.openai.com/codex/config-advanced#project-instructions-discovery

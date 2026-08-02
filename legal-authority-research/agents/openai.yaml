@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Authority Research"
+  short_description: "Verify statutes, cases, and legal authority"
+  default_prompt: "Use $legal-authority-research to verify a bounded legal question against current primary authority."

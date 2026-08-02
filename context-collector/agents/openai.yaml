@@ -1,0 +1,7 @@
+interface:
+  display_name: "Context Collector"
+  short_description: "Establish missing project context explicitly"
+  default_prompt: "Use $context-collector to identify and fill only the material context gaps in this project or handoff."
+
+policy:
+  allow_implicit_invocation: false

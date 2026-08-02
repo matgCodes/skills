@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Grilling"
+  short_description: "Question through a legal situation before acting"
+  default_prompt: "Use $legal-grilling to question me one issue at a time before choosing the next legal task."

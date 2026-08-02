@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Wayfinder"
+  short_description: "Map linked legal questions before choosing action"
+  default_prompt: "Use $legal-wayfinder to map this multi-session legal inquiry into bounded decision tickets."

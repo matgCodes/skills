@@ -1,0 +1,5 @@
+interface:
+  display_name: "Update Matt Pocock Skills"
+  short_description: "Refresh vendored Matt Pocock engineering skills from upstream"
+policy:
+  allow_implicit_invocation: false

@@ -36,14 +36,33 @@ What each part is for:
 
 ## 2. Frontmatter & writing the `description`
 
-Valid SKILL.md frontmatter fields are **`name`** and **`description`** (both required). Do not add arbitrary fields.
+Use this shared base for a skill that must work in both Codex and Claude Code:
 
 ```yaml
 ---
-name: kebab-case-name        # lowercase letters/digits/hyphens, <64 chars, matches folder
-description: <trigger>        # the single most important line — see below
+name: kebab-case-name        # matches the folder name
+description: <trigger>       # the single most important line — see below
 ---
 ```
+
+Keep both fields in shared skills. Codex uses them for skill discovery. Claude Code
+can infer `name` from the folder and treats `description` as recommended rather than
+required, but a clear description makes automatic use reliable in both runtimes.
+
+Claude Code accepts additional frontmatter when a skill needs a specific behavior:
+
+- Invocation: `when_to_use`, `argument-hint`, `arguments`,
+  `disable-model-invocation`, `user-invocable`
+- Tool and model limits: `allowed-tools`, `disallowed-tools`, `model`, `effort`
+- Execution and scope: `context`, `agent`, `hooks`, `paths`, `shell`
+
+Use only the fields the skill needs. For the current definitions and complete field
+list, see [Claude Code's skills reference](https://code.claude.com/docs/en/skills).
+
+Codex-specific app metadata belongs in `agents/openai.yaml`, not in this YAML block.
+See `agents-md-architect/references/agents-md-convention.md` for that schema. Codex
+custom-agent fields such as `developer_instructions` belong in a TOML file under a
+Codex agent directory, never in `SKILL.md` or `agents/openai.yaml`.
 
 **The `description` is the primary triggering mechanism.** It is the highest-leverage thing in the whole skill. Rules:
 - State **what the skill does AND the specific triggers/contexts for when to use it.** Phrase as "Use when…".
@@ -99,4 +118,8 @@ The two ecosystems have **different invocation syntax and metadata files** — b
 - **[Claude]** invoked by `/skill-name` (or model-matched on `description`); slash-command frontmatter keys like `disable-model-invocation` / `argument-hint` are Claude-side.
 - **[Codex]** invoked by `$skill-name` (or `/skills`); UI metadata, invocation policy (`allow_implicit_invocation`), and tool dependencies live in `agents/openai.yaml`.
 
-The authoring substance in sections 1–5 is identical across both. When bridging a skill to the other tool, add that tool's metadata file — keep the instructions authored once.
+The authoring substance in sections 1–5 is identical across both. Keep the
+instructions authored once: Codex reads the shared source in `~/.agents/skills`,
+while Claude Code discovers that same source through its `~/.claude/skills` entry.
+Add `agents/openai.yaml` only when Codex-specific app metadata is needed; Claude
+does not need an analogous metadata file.

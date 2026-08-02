@@ -64,7 +64,7 @@ Invoke with `/skill-name` in Claude Code or Codex. Some skills are user-invoked 
 | `create-event` | RFC 5545-compliant `.ics` file generator and validator |
 | `document-intake` | Document intake and structured summarization |
 | `document-md-ingestion` | Privacy-aware document-to-Markdown conversion with local-first processing |
-| `context-collector` | Gathers missing project context before substantive work begins |
+| `context-collector` | Explicit context intake for unstructured projects or incomplete handoffs |
 
 ### Learning
 

@@ -1,5 +1,6 @@
 interface:
   display_name: "Wayfinder"
   short_description: "Map a large effort as decision tickets"
+  default_prompt: "Use $wayfinder to map this large, foggy effort as linked decision tickets before execution."
 policy:
   allow_implicit_invocation: false

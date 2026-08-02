@@ -66,6 +66,14 @@ Use this routing rule:
 
 Avoid storing volatile facts such as "feature X is shipped" as memory. Prefer a repo source-of-truth file plus an `AGENTS.md` pointer such as "read the latest runbook before assuming feature status."
 
+## Context Placement Rule
+
+Keep home and workspace roots lean floor plans. Give software-repository roots richer operational orientation without turning `AGENTS.md` into current project memory.
+
+- Keep enough thin, stable context in root `AGENTS.md` for safe orientation; point to designated current-context sources for detailed or volatile memory.
+- Treat `CONTEXT.md` as optional, not required. Use a clear current-state source already maintained by the project when one exists.
+- Put instructions and thin stable orientation in `AGENTS.md`; optional current posture, assumptions, unknowns, and evidence pointers in `CONTEXT.md`; human-first overview and setup in README; durable architecture, ADRs, runbooks, and app documentation in `docs/`; and optional repo-specific agent operating rules in `docs/agents/`.
+
 ## Core Model
 
 Use this hierarchy unless local evidence says otherwise:
@@ -77,7 +85,12 @@ global behavior -> workspace orientation -> local operating rules
 Typical placement:
 
 - `~/.codex/AGENTS.md` - Codex global defaults and personal working style.
-- Home or workspace root `AGENTS.md` - floor plan, recovery anchor, and high-level routing.
+- Home or workspace root `AGENTS.md` - lean floor plan, recovery anchor, and high-level routing.
+- Software-repository root `AGENTS.md` - richer operational orientation, thin stable context, and pointers to current sources; not a project-memory store.
+- Optional `CONTEXT.md` - current posture, assumptions, unknowns, and evidence pointers when the repository adopts that convention.
+- README - human-first project overview and setup that agents may also use as a source.
+- `docs/` - durable architecture, ADRs, runbooks, and application documentation.
+- Optional `docs/agents/` - repo-specific agent operating model, issue workflow, triage, and domain-document guidance.
 - Domain or document root `AGENTS.md` - domain orientation and cross-folder rules.
 - Nested `AGENTS.md` files - local operating rules for a matter, repo, package, folder, or subtree.
 - `CLAUDE.md` - Claude entry point; import shared Markdown when Claude should see it.
@@ -89,7 +102,7 @@ Typical placement:
 Before writing or editing instruction files:
 
 1. Identify the target scope: global user defaults, home/workspace root, document root, repo root, matter/project root, or subdirectory.
-2. Read the nearest existing `AGENTS.md`, `CLAUDE.md`, README, runbook, tracker, or local control document.
+2. Read the nearest existing `AGENTS.md`, `CLAUDE.md`, README, runbook, tracker, local control document, and `CONTEXT.md` when present.
 3. Resolve current global Codex guidance with `scripts/read_codex_global_agents.py` when checking duplication or source-of-truth order.
 4. Scan the applicable AGENTS.md chain with `scripts/scan_agents_chain.py` when working below a root or when nesting rules matter.
 5. Run `scripts/compare_instruction_chain.py` when auditing or revising an existing or draft `AGENTS.md`, `CLAUDE.md`, or local instruction file against broader guidance. Treat its output as candidate findings, not final judgment.
@@ -106,6 +119,7 @@ For broad hierarchy work, give a short report-style assessment before editing un
 Keep root files lean:
 
 - Use root `AGENTS.md` files for orientation, recovery behavior, high-signal maps, and broad safety rules.
+- Keep thin, stable context that lets an agent orient safely; point to designated sources for detailed or volatile current state.
 - Do not repeat global behavior already present in current Codex global guidance; resolve it dynamically instead.
 - Do not put project histories, legal timelines, exhibit maps, one-off notes, build commands for a single repo, or subagent prompts in a home root file.
 - Put folder-specific details in the closest relevant nested file or control document.
@@ -161,15 +175,18 @@ For software project roots, check whether the repo-root `AGENTS.md` includes or 
 
 Do not force every heading when it would be artificial. Prefer repo-specific sections over generic checklist headings. If a category is relevant but missing, recommend a small targeted addition.
 
-For software project roots, also check whether the agent instructions point to where domain context, active work, durable docs, issue tracking, and handoff/session state live — a pointer check, not a file-existence check, so do not require those files to exist upfront. Route missing domain context or ADR conventions to `domain-modeling`; flag missing issue-tracking or handoff conventions as gaps without expanding `AGENTS.md` or inventing a work-state scaffold.
+For software project roots, also check whether the agent instructions point to where domain context, active work, durable docs, issue tracking, handoff/session state, and current project context live. This is a pointer check, not a file-existence check: do not require `CONTEXT.md` when another clear current-state source exists, and do not require any named file upfront. Route missing domain context or ADR conventions to `domain-modeling`; flag missing issue-tracking or handoff conventions as gaps without expanding `AGENTS.md` or inventing a work-state scaffold.
 
 ## Templates
 
 Use static templates as starting points, then adapt them to local evidence:
 
 - `assets/templates/root-floor-plan.md`
+- `assets/templates/software-repo-agents.md`
 - `assets/templates/nested-agents.md`
 - `assets/templates/claude-import.md`
+
+Use `references/context-placement.md` when deciding whether information belongs in `AGENTS.md`, optional `CONTEXT.md`, README, `docs/`, or `docs/agents/`.
 
 Do not paste templates blindly. Remove sections that do not fit the directory and add local source pointers only after checking the folder.
 
@@ -185,7 +202,7 @@ Prefer the included read-only scripts over retyping large comparisons:
 
 - `scripts/read_codex_global_agents.py` - prints the active global Codex AGENTS source, byte count, character count, and literal content.
 - `scripts/scan_agents_chain.py` - reports ordered `AGENTS.override.md` / `AGENTS.md` instruction sources for a target directory and optional workspace anchor.
-- `scripts/compare_instruction_chain.py` - performs deterministic and heuristic comparison between a proposed/local `AGENTS.md`, `CLAUDE.md`, or instruction file and upstream layers. It flags candidate duplicated upstream behavior, possible local refinements, possible conflicts, misplaced workflow or tool-native content, missing software-project coverage, unsafe file-operation guidance, missing local file-safety guards, and excessive instruction weight. It does not make final semantic judgments.
+- `scripts/compare_instruction_chain.py` - performs deterministic and heuristic comparison between a proposed/local `AGENTS.md`, `CLAUDE.md`, or instruction file and upstream layers. It reports upstream-source availability separately from anchored directory-traversal coverage, then flags candidate duplicated upstream behavior, possible local refinements, possible conflicts, misplaced workflow or tool-native content, missing software-project coverage, unsafe file-operation guidance, missing local file-safety guards, and excessive instruction weight. It does not make final semantic judgments.
 
 Use `references/compare-instruction-chain-contract.md` as the interface contract between `scripts/compare_instruction_chain.py` and `instruction-chain-reviewer`.
 
@@ -209,11 +226,12 @@ The active runtime copies should be installed separately under the tool-native a
 5. Read the active local context.
 6. Run `scripts/compare_instruction_chain.py` to produce candidate findings.
 7. Use `instruction-chain-reviewer` to judge the candidate findings against the actual files.
-8. Separate durable guidance from project history, runbooks, trackers, subagent prompts, and reusable workflows.
-9. Draft in layers: purpose, recovery or orientation, source pointers, local rules, safety, and what belongs deeper.
-10. Patch only missing relevant coverage in edit modes.
-11. Read the edited file back after changes.
-12. Validate frontmatter, imports, file size, and ASCII cleanliness when relevant.
+8. Make an explicit context-placement pass: keep thin stable orientation in `AGENTS.md`; place detailed or volatile state in a designated current source; use optional `CONTEXT.md` only when it is the clearest fit.
+9. Separate durable guidance from project history, runbooks, trackers, subagent prompts, and reusable workflows.
+10. Draft in layers: purpose, recovery or orientation, source pointers, local rules, safety, and what belongs deeper.
+11. Patch only missing relevant coverage in edit modes.
+12. Read the edited file back after changes.
+13. Validate frontmatter, imports, file size, and ASCII cleanliness when relevant.
 
 ## Done Criteria
 
@@ -268,6 +286,7 @@ Next action:
 ## References
 
 - `references/research-report.md` - report-style summary of case study of the `/Users/mag_station` AGENTS.md design discussion and research trail.
+- `references/context-placement.md` - on-demand role split and authority guidance for stable orientation and current project context.
 - `references/codex-agents-discovery.md` - Codex AGENTS.md discovery, custom agents, size limits, and placement guidance.
 - `references/claude-subagents.md` - Claude CLAUDE.md, imports, rules, skills, and subagents.
 - `references/agents-md-convention.md` - public AGENTS.md convention and Agent Skills file-reference practices.

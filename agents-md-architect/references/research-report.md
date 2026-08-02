@@ -10,6 +10,8 @@ The resulting principle is:
 global behavior -> workspace orientation -> local operating rules
 ```
 
+Home and workspace roots stay lean floor plans. Software-repository roots need richer operational orientation, but that richer orientation does not authorize current project memory in `AGENTS.md`.
+
 ## Discussion Conclusions
 
 The root `/Users/mag_station/AGENTS.md` should be a top-level floor plan and recovery anchor. It should explain the home workspace layout, high-signal folders, recovery behavior, and what belongs deeper.

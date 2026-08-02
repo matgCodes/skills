@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Evidence Review"
+  short_description: "Test a proposition against bounded legal records"
+  default_prompt: "Use $legal-evidence-review to review this bounded source set against one precise factual proposition."

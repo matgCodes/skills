@@ -1,13 +1,13 @@
 ---
 name: handoff
-description: Compact the current conversation into a handoff document for another agent to pick up.
-argument-hint: "What will the next session be used for?"
-disable-model-invocation: true
+description: Write a compact handoff artifact for another agent or session. Use when the user asks to pause, continue elsewhere, transfer current state, or when a specialized skill needs private state compaction.
 ---
 
-Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS - not the current workspace.
+Write a compact handoff artifact so a fresh agent or session can continue the work. Save it in a private directory under the user's operating-system temporary directory, never in the current workspace, and return the exact path.
 
-Include a "suggested skills" section in the document, which suggests skills that the agent should invoke.
+By default, compact the current conversation. When invoked by a more specific skill, follow that skill's source, scope, label, and content contract instead; do not pull in broader conversation history. Let the target state determine the prose rather than imposing a standard template.
+
+Unless a specialized caller says otherwise, include a "suggested skills" section naming skills that could materially help the next session.
 
 Do not duplicate content already captured in other artifacts (PRDs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 

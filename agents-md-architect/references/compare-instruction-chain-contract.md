@@ -26,7 +26,7 @@ scripts/compare_instruction_chain.py /path/to/AGENTS.md --target-dir /path/to/ta
 
 Markdown output is for humans. JSON output is the stable reviewer input.
 
-Use `fixtures/compare_instruction_chain/` for controlled checks of duplicate, local refinement, conflict, misplaced workflow content, missing file-safety guard, excessive instruction weight, unsafe file-operation guidance, and incomplete-chain cases.
+Use `fixtures/compare_instruction_chain/` for controlled checks of duplicate, local refinement, conflict, misplaced workflow content, missing file-safety guard, excessive instruction weight, unsafe file-operation guidance, anchored traversal, unanchored traversal, and no-upstream-source cases.
 
 ## JSON Schema Version
 
@@ -34,13 +34,17 @@ The script emits:
 
 ```json
 {
-  "schema": "agents-md-architect.compare_instruction_chain.v2",
-  "generated_at": "2026-06-19T00:00:00Z",
+  "schema": "agents-md-architect.compare_instruction_chain.v3",
+  "generated_at": "2026-07-30T00:00:00Z",
   "tool": "compare_instruction_chain.py",
-  "tool_version": "2.1.0",
+  "tool_version": "3.0.0",
   "target_path": "",
   "reviewed_file": "",
+  "has_upstream_sources": true,
   "chain_complete": true,
+  "expected_layers": [],
+  "found_layers": [],
+  "missing_layers": [],
   "instruction_chain": [],
   "candidate_findings": [],
   "candidate_summary": {}
@@ -53,15 +57,19 @@ If `schema` is missing or different, the reviewer should say the contract is unv
 
 Required metadata fields:
 
-- `schema` - contract identifier. Current value: `agents-md-architect.compare_instruction_chain.v2`.
+- `schema` - contract identifier. Current value: `agents-md-architect.compare_instruction_chain.v3`.
 - `generated_at` - UTC timestamp when the script generated the payload.
 - `tool` - tool name. Current value: `compare_instruction_chain.py`.
-- `tool_version` - tool contract implementation version. Current value: `2.1.0`.
+- `tool_version` - tool contract implementation version. Current value: `3.0.0`.
 - `producer` - script identity. Current value: `scripts/compare_instruction_chain.py`.
 - `contract` - machine-readable role statement.
 - `target_path` - absolute path to the directory where the instruction file applies.
 - `reviewed_file` - absolute path to the proposed or existing instruction file being reviewed.
-- `chain_complete` - `true` when the script found at least one readable broader source in the scanned chain; `false` means the reviewer should treat chain coverage as incomplete.
+- `has_upstream_sources` - `true` when `instruction_chain` contains at least one readable broader source after excluding the reviewed file.
+- `chain_complete` - `true` only when the caller supplied `--anchor` and the scanner successfully inspected every expected directory layer from that anchor through `target_path`. It does not require every directory to contain an instruction file.
+- `expected_layers` - ordered directory layers the scanner planned to inspect, using the explicit anchor or the auto-detected scan root.
+- `found_layers` - expected directory layers successfully inspected. Each item includes any instruction sources found there; an empty source list is valid.
+- `missing_layers` - expected directory layers the scanner could not inspect, with a bounded reason code.
 - `instruction_chain` - ordered broader instruction sources found by the script.
 - `candidate_findings` - normalized candidate finding objects for reviewer adjudication.
 - `candidate_summary` - compact counts and booleans for triage.
@@ -75,6 +83,36 @@ Required metadata fields:
 - `has_review_points` - `true` when any candidate array is non-empty.
 - `has_revision_risk_candidates` - `true` when any non-refinement candidate array is non-empty.
 
+## Chain Coverage Semantics
+
+Keep source availability separate from traversal completeness:
+
+```text
+has_upstream_sources = readable broader instruction sources were loaded
+chain_complete = explicit anchor supplied and every expected directory was inspected
+```
+
+A directory does not need an `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, or
+`CLAUDE.local.md` file to count as found. Missing instruction files are normal;
+`missing_layers` is reserved for directories that could not be reached or inspected.
+
+When the caller omits `--anchor`, the script still reports the layers scanned from
+its auto-detected root, but `chain_complete` remains `false` because the caller did
+not establish the intended workspace boundary.
+
+Each `expected_layers` item contains:
+
+- `scope` - `workspace`, `parent`, or `local`.
+- `directory` - absolute directory path.
+
+Each `found_layers` item contains the expected-layer fields plus:
+
+- `instruction_sources` - zero or more `{scope, path}` objects found in that directory.
+
+Each `missing_layers` item contains the expected-layer fields plus:
+
+- `reason` - `directory_not_found`, `not_a_directory`, `directory_unreadable`, or `directory_scan_failed`.
+
 The `contract` object must include:
 
 - `role`: `candidate_evidence`
@@ -82,6 +120,7 @@ The `contract` object must include:
 - `consumer`: `instruction-chain-reviewer`
 - `primary_findings_field`: `candidate_findings`
 - `source_of_truth`: `candidate_findings`
+- `coverage_fields`: `has_upstream_sources`, `chain_complete`, `expected_layers`, `found_layers`, and `missing_layers`.
 - `finding_arrays`: legacy grouped array names.
 - `finding_object_fields`: expected fields on each normalized finding object.
 - `adjudication_classes`: allowed final classes the reviewer may assign.
@@ -173,7 +212,7 @@ Legacy grouped arrays may still be present for compatibility, but `candidate_fin
 
 When `instruction-chain-reviewer` receives this JSON:
 
-1. Confirm `schema` is `agents-md-architect.compare_instruction_chain.v2`.
+1. Confirm `schema` is `agents-md-architect.compare_instruction_chain.v3`.
 2. Confirm `contract.role` is `candidate_evidence` and `contract.final_judgment` is `false`.
 3. Confirm `contract.primary_findings_field` is `candidate_findings`.
 4. Confirm `candidate_findings` is the source of truth. If it conflicts with any legacy grouped array, trust `candidate_findings`.
@@ -195,8 +234,14 @@ When `instruction-chain-reviewer` receives this JSON:
    - excessive instruction weight
    - unsafe file-operation guidance
    - false positive
-9. State when `chain_complete` is `false`, when the instruction chain is incomplete, or when a source file could not be read.
+9. Assess chain coverage using the fields separately:
+   - `has_upstream_sources` states whether broader source comparison was possible.
+   - `chain_complete` states whether explicitly anchored directory traversal completed.
+   - `expected_layers`, `found_layers`, and `missing_layers` show the traversal evidence.
+10. State when no upstream sources were found, anchored traversal is incomplete, a directory layer is missing, or a source file could not be read.
 
 ## Compatibility Rule
+
+Version 3 changes the meaning of `chain_complete` and adds separate source-availability and layer-coverage fields. Version 2 consumers must not silently interpret a version 3 payload using the old `chain_complete` meaning.
 
 Future versions may add top-level fields or new candidate arrays. Consumers should ignore unknown fields, but should not silently trust a different `schema` value.

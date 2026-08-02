@@ -1,5 +1,3 @@
-@~/.codex/AGENTS.md
-
 # [Directory Path] Floor Plan
 
 ## Purpose

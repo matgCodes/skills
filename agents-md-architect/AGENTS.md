@@ -26,7 +26,8 @@ subagents — not vague memory.
 - `references/agents-md-convention.md` - public AGENTS.md convention
 - `references/compare-instruction-chain-contract.md` - script JSON handoff to reviewer
 - `references/research-report.md` - floor-plan rationale (read when asked)
-- `assets/templates/` - root floor plan, nested agents, Claude import starters
+- `references/context-placement.md` - on-demand current-context placement guidance
+- `assets/templates/` - root floor plan, software-repo agents, nested agents, Claude import starters
 - `fixtures/compare_instruction_chain/` - controlled contract checks
 
 ## Repo Map
@@ -47,7 +48,9 @@ subagents — not vague memory.
 - When drafting or revising instruction files, keep root floor plans lean and
   place workflow detail in skills and local nested files.
 - Do not duplicate Codex global guidance; import or resolve it dynamically.
-- Volatile project facts belong in repo docs with an `AGENTS.md` pointer, not memory.
+- Keep thin, stable context in root `AGENTS.md` for safe orientation.
+- Move detailed or volatile project memory to designated current-context sources and point to it.
+- Do not require `CONTEXT.md` when another clear current-state source exists.
 
 ## Useful Checks
 

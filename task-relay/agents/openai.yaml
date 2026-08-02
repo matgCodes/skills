@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Relay"
+  short_description: "Close an issue and relay verified state"
+  default_prompt: "Use $task-relay to close the completed current issue and write its private completion-state relay."

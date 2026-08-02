@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -23,9 +24,9 @@ from scan_agents_chain import InstructionSource, scan_chain  # noqa: E402
 MIN_DUPLICATE_CHARS = 24
 EXCESSIVE_BYTES = 12_000
 EXCESSIVE_LINES = 220
-SCHEMA = "agents-md-architect.compare_instruction_chain.v2"
+SCHEMA = "agents-md-architect.compare_instruction_chain.v3"
 TOOL = "compare_instruction_chain.py"
-TOOL_VERSION = "2.1.0"
+TOOL_VERSION = "3.0.0"
 PRODUCER = f"scripts/{TOOL}"
 CANDIDATE_ARRAYS = (
     "candidate_duplicates",
@@ -338,6 +339,64 @@ def _load_upstream_sources(
     return loaded
 
 
+def _layer_scope(directory: Path, root: Path, target_dir: Path) -> str:
+    if directory == root:
+        return "workspace"
+    if directory == target_dir:
+        return "local"
+    return "parent"
+
+
+def _chain_layer_coverage(
+    target_dir: Path,
+    anchor: Path | None,
+) -> tuple[list[dict[str, object]], list[dict[str, object]], list[dict[str, object]]]:
+    target_dir = target_dir.expanduser().resolve()
+    root = anchor.expanduser().resolve() if anchor else _project_root_from_target(target_dir)
+    directories = list(_walk_down(root, target_dir))
+
+    records = scan_chain(target_dir, anchor)
+    records.extend(_claude_sources(target_dir, anchor))
+    sources_by_directory: dict[str, list[dict[str, str]]] = {}
+    for record in records:
+        source_path = Path(record.path).expanduser().resolve()
+        sources_by_directory.setdefault(str(source_path.parent), []).append(
+            {"scope": record.scope, "path": str(source_path)}
+        )
+
+    expected_layers: list[dict[str, object]] = []
+    found_layers: list[dict[str, object]] = []
+    missing_layers: list[dict[str, object]] = []
+    for directory in directories:
+        layer = {
+            "scope": _layer_scope(directory, root, target_dir),
+            "directory": str(directory),
+        }
+        expected_layers.append(layer)
+        try:
+            with os.scandir(directory):
+                pass
+        except FileNotFoundError:
+            missing_layers.append({**layer, "reason": "directory_not_found"})
+        except NotADirectoryError:
+            missing_layers.append({**layer, "reason": "not_a_directory"})
+        except PermissionError:
+            missing_layers.append({**layer, "reason": "directory_unreadable"})
+        except OSError:
+            missing_layers.append({**layer, "reason": "directory_scan_failed"})
+        else:
+            found_layers.append(
+                {
+                    **layer,
+                    "instruction_sources": sources_by_directory.get(
+                        str(directory), []
+                    ),
+                }
+            )
+
+    return expected_layers, found_layers, missing_layers
+
+
 def _is_boundary_context(section: str, lower: str) -> bool:
     return (
         section in BOUNDARY_SECTIONS
@@ -590,6 +649,9 @@ def analyze(proposed: Path, target_dir: Path, anchor: Path | None) -> dict[str, 
     text = _read_text(proposed)
     lines = text.splitlines()
     upstream = _load_upstream_sources(proposed, target_dir, anchor)
+    expected_layers, found_layers, missing_layers = _chain_layer_coverage(
+        target_dir, anchor
+    )
     kind = _file_kind(proposed)
     is_anchor_scope = anchor is not None and target_dir == anchor.expanduser().resolve()
     software_project = _software_project_context(target_dir)
@@ -747,6 +809,13 @@ def analyze(proposed: Path, target_dir: Path, anchor: Path | None) -> dict[str, 
         }
         for record, source_text in upstream
     ]
+    has_upstream_sources = bool(instruction_chain)
+    chain_complete = (
+        anchor is not None
+        and bool(expected_layers)
+        and len(found_layers) == len(expected_layers)
+        and not missing_layers
+    )
     source_groups = [
         ("candidate_duplicates", "duplicate_upstream_behavior", "medium", "review_for_narrowing_or_deletion", candidate_duplicates),
         ("candidate_local_refinements", "possible_local_refinement", "low", "review_for_valid_local_refinement", candidate_local_refinements),
@@ -802,6 +871,13 @@ def analyze(proposed: Path, target_dir: Path, anchor: Path | None) -> dict[str, 
             "consumer": "instruction-chain-reviewer",
             "primary_findings_field": "candidate_findings",
             "source_of_truth": "candidate_findings",
+            "coverage_fields": [
+                "has_upstream_sources",
+                "chain_complete",
+                "expected_layers",
+                "found_layers",
+                "missing_layers",
+            ],
             "finding_arrays": list(CANDIDATE_ARRAYS),
             "finding_object_fields": [
                 "id",
@@ -825,7 +901,11 @@ def analyze(proposed: Path, target_dir: Path, anchor: Path | None) -> dict[str, 
         },
         "target_path": str(target_dir.expanduser().resolve()),
         "reviewed_file": str(proposed),
-        "chain_complete": bool(instruction_chain),
+        "has_upstream_sources": has_upstream_sources,
+        "chain_complete": chain_complete,
+        "expected_layers": expected_layers,
+        "found_layers": found_layers,
+        "missing_layers": missing_layers,
         "instruction_chain": instruction_chain,
         "candidate_findings": candidate_findings,
         "candidate_summary": candidate_summary,
@@ -895,12 +975,20 @@ def emit_markdown(result: dict[str, object]) -> None:
     print()
     print("## Chain Assessment")
     print()
+    print(f"- Explicit anchor: {result['anchor'] or 'none'}")
+    print(f"- Anchored traversal complete: `{str(result['chain_complete']).lower()}`")
+    print(f"- Has upstream sources: `{str(result['has_upstream_sources']).lower()}`")
+    print(f"- Directory layers expected: {len(result['expected_layers'])}")
+    print(f"- Directory layers found: {len(result['found_layers'])}")
+    print(f"- Directory layers missing: {len(result['missing_layers'])}")
+    for layer in result["missing_layers"]:
+        print(f"  - [{layer['scope']}] {layer['directory']} ({layer['reason']})")
     print(f"- Upstream sources checked: {len(upstream)}")
     if upstream:
         for source in upstream:
             print(f"  - [{source['scope']}] {source['path']} ({source['bytes']} bytes)")
     else:
-        print("- No upstream sources were found. Review is incomplete if broader instructions exist outside the scanned path.")
+        print("- No upstream sources were found. Source comparison is limited even when directory traversal completed.")
     print()
     print("## Candidate Findings")
     print()

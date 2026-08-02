@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workspace Cleanup Execute"
+  short_description: "Execute approved cleanup tickets strictly"
+  default_prompt: "Use $workspace-cleanup-execute to execute approved workspace cleanup tickets."

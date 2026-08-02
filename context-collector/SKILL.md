@@ -1,6 +1,8 @@
 ---
 name: context-collector
-description: Collect and apply missing working context before substantive tasks. Use when a user mentions project context, Claude or agent setup, generic outputs, AGENTS instructions, onboarding an assistant to a matter, or asks to define project, goal, audience, tone, constraints, or what to avoid.
+description: Explicitly establish or repair a compact operating-context block for an unstructured project, incomplete handoff, or context-quality review.
+argument-hint: "[project, handoff, or context gap]"
+disable-model-invocation: true
 ---
 
 # Context Collector
@@ -9,9 +11,15 @@ description: Collect and apply missing working context before substantive tasks.
 
 Prevent generic work by capturing the minimum context needed to make the output fit the actual project.
 
+## Invocation Boundary
+
+Use this skill only when the user explicitly invokes it to establish or repair working context. It is a context-intake step, not a wrapper for ordinary task execution.
+
+First inspect the prompt and applicable local instructions. If they already provide the project, goal, material constraints, and exclusions needed for the task, report that the context is sufficient and stop. Do not broaden file review merely because this skill was invoked.
+
 ## Core Rule
 
-Before substantive work, identify whether the working context is known:
+When invoked, identify whether the working context is known:
 
 - Project or matter
 - Goal or desired outcome
@@ -25,10 +33,11 @@ If important context is missing, ask for it briefly before proceeding. For simpl
 ## Workflow
 
 1. Check the current conversation and local instructions for existing context.
-2. If context is missing and affects the task, ask one compact question covering only the missing items.
-3. Convert the answer into a short operating context block.
-4. Apply that context to the current task and future related turns.
-5. If a request conflicts with the context, flag the mismatch before proceeding.
+2. If the material context is already sufficient, say so and stop.
+3. If context is missing and affects the task, ask one compact question covering only the missing items.
+4. Convert the answer into a short operating context block.
+5. Apply that context to the current task and future related turns.
+6. If a request conflicts with the context, flag the mismatch before proceeding.
 
 ## Compact Question
 

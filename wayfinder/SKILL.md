@@ -1,7 +1,6 @@
 ---
 name: wayfinder
 description: Plan a huge chunk of work — more than one agent session can hold — as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear.
-disable-model-invocation: true
 ---
 
 A loose idea has arrived — too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **shared map** on the repo's issue tracker, then works its **decision tickets** — questions whose resolution is a decision, not slices of a build to execute — one at a time until the route is clear.
@@ -35,13 +34,13 @@ The whole map at low resolution, loaded once per session. Open tickets are **not
 
 ## Notes
 
-<domain; skills every session should consult; standing preferences for this effort>
+<domain; skills every session should consult; standing preferences for this effort; any held claimed tickets with their reason and resume condition>
 
 ## Decisions so far
 
 <!-- the index — one line per closed ticket: enough to judge relevance, then zoom the link for the detail the ticket holds -->
 
-- [<closed ticket title>](link) — <one-line gist of the answer>
+- <linked closed-ticket title> — <one-line gist of the answer>
 
 ## Not yet specified
 
@@ -112,7 +111,7 @@ User invokes with a loose idea.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** — the way to the destination is already clear, the whole journey small enough for one session — you don't need a map. Stop and ask the user how they'd like to proceed.
 3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map — then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog — the **Not yet specified** section.
-5. **Fire the research subagents.** For each `research` ticket you just created, spin up a `/research` subagent to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
+5. **Fire the research subagents.** For each newly created `research` ticket that is open, unblocked, and unclaimed, claim it and confirm the assignment first, then spin up one `/research` subagent to resolve it in parallel. A delegated subagent does not claim it again. Capture findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Leave blocked or already claimed research tickets for their later frontier turn.
 6. Stop — charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map
@@ -120,9 +119,16 @@ User invokes with a loose idea.
 User invokes with a map (URL or number). A ticket is **optional** — without one, you pick the next decision, not the user.
 
 1. Load the **map** — the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
+2. Choose the ticket. If the user named one, verify that it is a child of this map, open, unblocked, and unclaimed; never overwrite another session's assignment or work a blocked ticket. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work, then confirm the assignment succeeded before continuing.
 3. Resolve it — **zoom as needed**: fetch the full body of any related or closed ticket on demand; invoke the skills the `## Notes` block names. If in doubt, use `/grilling` and `/domain-modeling`.
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals a ticket — this one or another — sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals a ticket — this one or another — sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision changes an unclaimed ticket whose question remains live, update it. If it invalidates the question, close that ticket as out of scope, record why and what displaced it, and preserve the ticket history; never delete it.
+
+If a claimed ticket cannot finish, keep the frontier truthful:
+
+- Wire a real newly discovered prerequisite as a blocker, then release the claim.
+- Reassign it when another resolver can continue.
+- For a user pause, access failure without a resolvable prerequisite, or resolver failure without a replacement, retain the assignment as an explicit hold and add its reason and resume condition to Notes. Do not release an open, unblocked held ticket back onto the frontier.
+- On resumption, clear the hold and continue or deliberately reassign. If the question is abandoned or leaves the destination, close and index it through the out-of-scope rule.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
