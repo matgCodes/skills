@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Relayed Task"
+  short_description: "Finalize a relay and launch the next task"
+  default_prompt: "Use $start-relayed-task to finalize the current GitHub issue or local .tickets/.tickert ticket and launch the next implementation task."
